@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AxiomForge · lightweight Lua 3D engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0c0c0e;
+      color: #e3e3e8;
+      line-height: 1.5;
+    }
+
+    .wrapper {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 2rem 4rem;
+    }
+
+    /* header / nav */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid #2a2a2e;
+    }
+    .logo-area {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(130deg, #f0f0f0, #c0c0ce);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .badge {
+      background: #1e1e22;
+      padding: 0.2rem 0.7rem;
+      border-radius: 32px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      font-family: monospace;
+      border: 0.5px solid #3a3a42;
+      color: #b0b0c0;
+    }
+    .github-link {
+      color: #c0c0d0;
+      text-decoration: none;
+      font-weight: 500;
+      border: 1px solid #2e2e36;
+      padding: 0.4rem 1rem;
+      border-radius: 30px;
+      transition: 0.2s;
+      font-size: 0.85rem;
+      background: #121216;
+    }
+    .github-link:hover {
+      border-color: #b5453a;
+      color: #e64b3a;
+      background: #18181e;
+    }
+    .hero-doc {
+      margin: 2rem 0 3rem;
+    }
+    .hero-doc h1 {
+      font-size: 3.2rem;
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    .hero-doc p {
+      font-size: 1.2rem;
+      color: #a9a9bc;
+      max-width: 720px;
+    }
+
+    .card-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 2.5rem 0 3rem;
+    }
+    .spec-card {
+      background: #111116;
+      border: 1px solid #28282e;
+      border-radius: 20px;
+      padding: 1.3rem 1.5rem;
+      flex: 1 1 240px;
+      transition: border 0.2s;
+    }
+    .spec-card i {
+      font-size: 1.6rem;
+      color: #bd4a3c;
+      margin-bottom: 0.8rem;
+      display: inline-block;
+    }
+    .spec-card h3 {
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+    .spec-card p {
+      font-size: 0.85rem;
+      color: #9d9db0;
+    }
+    .spec-card:hover {
+      border-color: #bd4a3c60;
+      background: #13131a;
+    }
+
+    pre {
+      background: #0a0a0e;
+      border: 1px solid #28282e;
+      border-radius: 14px;
+      padding: 1.2rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      margin: 1rem 0;
+    }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #18181e;
+      padding: 0.2rem 0.4rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: #e6b5a8;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 2rem 0 1rem 0;
+      padding-left: 0.25rem;
+      border-left: 3px solid #bd4a3c;
+      padding-left: 0.9rem;
+    }
+    hr {
+      border: none;
+      height: 1px;
+      background: #222226;
+      margin: 1.2rem 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #0f0f13;
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 1rem 0 2rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid #202024;
+    }
+    th {
+      font-weight: 600;
+      color: #cfcfdf;
+      background: #15151c;
+    }
+    td {
+      color: #b7b7ca;
+      font-family: monospace;
+    }
+
+    .btn-bmc {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #1f1f26;
+      border: 1px solid #3a3a44;
+      padding: 0.6rem 1.3rem;
+      border-radius: 40px;
+      color: #f0f0f0;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.85rem;
+      transition: 0.2s;
+      margin-top: 0.5rem;
+    }
+    .btn-bmc:hover {
+      background: #2c2c36;
+      border-color: #bd4a3c;
+      color: #ffc107;
+    }
+    footer {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid #202024;
+      font-size: 0.75rem;
+      color: #6e6e82;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    @media (max-width: 750px) {
+      .wrapper { padding: 1.5rem; }
+      .hero-doc h1 { font-size: 2.2rem; }
+    }
+    .accent-txt {
+      color: #c65748;
+    }
+    .inline-code {
+      background: #1a1a20;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="top-bar">
+    <div class="logo-area">
+      <span class="logo">AxiomForge</span>
+      <span class="badge">v0.1 · raylib core</span>
+    </div>
+    <div>
+      <a href="https://github.com/ORB-I/AxiomForge" target="_blank" class="github-link"><i class="fab fa-github"></i> repository →</a>
+    </div>
+  </div>
+
+  <div class="hero-doc">
+    <h1>lightweight, Lua‑scriptable<br><span class="accent-txt">3D game engine</span></h1>
+    <p>Built with Raylib, using custom AABB physics, modular scripting, and a no‑bloat philosophy. you control the logic, we handle the core.</p>
+    <div style="margin-top: 1.2rem;">
+      <a href="https://buymeacoffee.com/yourusername" target="_blank" class="btn-bmc"><i class="fa-solid fa-mug-hot"></i> Buy Me a Coffee</a>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="spec-card"><i class="fas fa-cube"></i><h3>Raylib 3D</h3><p>Hardware-accelerated rendering, lightweight and cross‑platform.</p></div>
+    <div class="spec-card"><i class="fas fa-code"></i><h3>Lua Scripting</h3><p>Full game logic via NLua, OnStart, OnUpdate, custom behaviours.</p></div>
+    <div class="spec-card"><i class="fas fa-arrows-alt"></i><h3>AABB Physics</h3><p>Gravity, sliding, jumping, collision callbacks. Deterministic.</p></div>
+    <div class="spec-card"><i class="fas fa-desktop"></i><h3>GUI System</h3><p>Anchored frames, text, health bars. screen space UI.</p></div>
+  </div>
+
+  <div>
+    <div class="section-title">dependencies</div>
+    <table>
+      <thead>
+        <tr><th>Library</th><th>Version</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Raylib_cs</td><td>8.0.0+</td><td>bindings for rendering, input, audio</td></tr>
+        <tr><td>NLua</td><td>1.7.9+</td><td>Lua state integration, scripting host</td></tr>
+        <tr><td>.NET</td><td>8.0+</td><td>runtime / core host</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title">quick start</div>
+  <pre><code>git clone https://github.com/ORB-I/AxiomForge.git
+cd AxiomForge
+dotnet add package Raylib-cs --version 8.0.0
+dotnet add package NLua --version 1.7.3
+dotnet restore
+dotnet run</code></pre>
+
+  <div class="section-title">▸ scripting (Lua, no sugar)</div>
+  <pre><code>-- place .lua files inside 'Scripts/' folder
+function OnStart()
+    print("AxiomForge :: engine ready")
+    -- spawn part: CreateBox("myBox", 2, 2, 2)
+end
+
+function OnUpdate()
+    local player = GetPlayer()
+    if InputPressed("space") then
+        player:Jump()
+    end
+    -- update custom logic
+end
+
+function OnCollisionEnter(other)
+    print("hit: " .. other.name)
+end</code></pre>
+  <p style="font-size:0.85rem; color:#8e8ea2;">Scripts folder is auto-loaded from executable directory.</p>
+
+  <div class="section-title">▸ core modules & capabilities</div>
+  <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+    <div style="flex: 1; min-width: 240px;">
+      <ul style="list-style: none; padding-left: 0;">
+        <li style="margin-bottom: 0.6rem;">✓ <strong style="color:#ccc">3D rendering</strong> – boxes, spheres, custom meshes</li>
+        <li style="margin-bottom: 0.6rem;">✓ <strong style="color:#ccc">Modular parts</strong> – spawn & transform objects at runtime</li>
+        <li style="margin-bottom: 0.6rem;">✓ <strong style="color:#ccc">Player API</strong> – position, velocity, jump, input</li>
+      </ul>
+    </div>
+    <div style="flex: 1; min-width: 240px;">
+      <ul style="list-style: none; padding-left: 0;">
+        <li style="margin-bottom: 0.6rem;">✓ <strong style="color:#ccc">Third-person camera</strong> – orbit + drag controls</li>
+        <li style="margin-bottom: 0.6rem;">✓ <strong style="color:#ccc">Screen GUI</strong> - anchored frames, dynamic text, bars</li>
+        <li style="margin-bottom: 0.6rem;">✓ <strong style="color:#ccc">AABB collisions</strong> – sliding & callbacks</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title">▸ build & footprint</div>
+  <pre><code># requirements
+- .NET SDK 8.0
+- OpenGL 3.3+ compatible GPU
+
+# build release
+dotnet build -c Release
+./bin/Release/net8.0/AxiomForge</code></pre>
+  
+  <hr>
+  <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin: 1rem 0;">
+    <div><span class="badge" style="background:#19191f;">Lua 5.1 · NLua</span> <span class="badge" style="background:#19191f;">no external editor required</span></div>
+    <div><i class="fas fa-tachometer-alt" style="color:#bd4a3c;"></i> ~ minimal overhead, single-file deployment</div>
+  </div>
+
+  <footer>
+    <div><i class="fab fa-github"></i> <a href="https://github.com/ORB-I/AxiomForge" style="color:#b0b0c0; text-decoration: none;">ORB-I / AxiomForge</a> — MIT License</div>
+    <div><a href="https://buymeacoffee.com/yourusername" target="_blank" style="color:#bd4a3c; text-decoration: none;"><i class="fa-solid fa-coffee"></i> support development</a></div>
+  </footer>
+</div>
+</body>
+</html>
